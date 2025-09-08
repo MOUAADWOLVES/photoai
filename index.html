@@ -71,7 +71,6 @@
         nav ul {
             display: flex;
             list-style: none;
-            align-items: center;
         }
         
         nav ul li {
@@ -89,34 +88,6 @@
         
         nav ul li a:hover {
             background-color: rgba(255, 255, 255, 0.1);
-        }
-        
-        .search-box {
-            display: flex;
-            align-items: center;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 4px;
-            padding: 5px 10px;
-        }
-        
-        .search-box input {
-            background: transparent;
-            border: none;
-            color: white;
-            padding: 8px;
-            width: 180px;
-            outline: none;
-        }
-        
-        .search-box input::placeholder {
-            color: rgba(255, 255, 255, 0.7);
-        }
-        
-        .search-box button {
-            background: transparent;
-            border: none;
-            color: white;
-            cursor: pointer;
         }
         
         .hero {
@@ -244,6 +215,15 @@
             margin-bottom: 40px;
         }
         
+        .login-form {
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        
         .form-group {
             margin-bottom: 20px;
         }
@@ -341,6 +321,22 @@
             font-size: 14px;
         }
         
+        .admin-login-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .admin-login-section input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin: 0 10px;
+            width: 200px;
+        }
+        
         .post-image {
             width: 100%;
             height: 160px;
@@ -363,17 +359,6 @@
             nav ul {
                 margin-top: 20px;
                 justify-content: center;
-                flex-wrap: wrap;
-            }
-            
-            .search-box {
-                margin-top: 15px;
-                width: 100%;
-                justify-content: center;
-            }
-            
-            .search-box input {
-                width: 80%;
             }
             
             .hero h1 {
@@ -382,6 +367,11 @@
             
             .files-grid {
                 grid-template-columns: 1fr;
+            }
+            
+            .admin-login-section input {
+                width: 100%;
+                margin: 10px 0;
             }
         }
     </style>
@@ -397,14 +387,8 @@
                 <ul>
                     <li><a href="#home">الرئيسية</a></li>
                     <li><a href="#files">الملفات</a></li>
-                    <li class="admin-only"><a href="#upload">رفع ملف</a></li>
-                    <li class="admin-only"><a href="#admin">لوحة التحكم</a></li>
-                    <li>
-                        <div class="search-box">
-                            <input type="text" id="admin-search" placeholder="بحث...">
-                            <button onclick="checkAdminSearch()"><i class="fas fa-search"></i></button>
-                        </div>
-                    </li>
+                    <li><a href="#upload">رفع ملف</a></li>
+                    <li><a href="#admin">لوحة التحكم</a></li>
                 </ul>
             </nav>
         </div>
@@ -458,10 +442,17 @@
             <button class="btn btn-success" onclick="uploadPost()">نشر المنشور</button>
         </section>
 
-        <section id="admin" class="admin-only">
+        <section id="admin">
             <h2 class="section-title">لوحة تحكم المدير</h2>
             
-            <div class="admin-panel" id="admin-panel">
+            <div class="admin-login-section">
+                <h3>الدخول كمسؤول</h3>
+                <input type="password" id="admin-password" placeholder="أدخل كلمة السر">
+                <button class="btn" onclick="checkAdminPassword()">دخول</button>
+                <div id="login-message" style="margin-top: 15px; color: var(--accent-color);"></div>
+            </div>
+            
+            <div id="admin-panel" class="admin-panel" style="display: none;">
                 <h3>إدارة الموقع</h3>
                 <div class="loading"></div>
                 <p>جاري تحميل لوحة التحكم...</p>
@@ -502,37 +493,22 @@
             });
         }
         
-        // تحقق من كلمة سر المدير من خلال البحث
-        function checkAdminSearch() {
-            const password = document.getElementById('admin-search').value;
+        // تحقق من كلمة سر المدير
+        function checkAdminPassword() {
+            const password = document.getElementById('admin-password').value;
+            const message = document.getElementById('login-message');
             
             if (password === 'MOUAAD') {
                 isAdmin = true;
                 localStorage.setItem('adminLoggedIn', 'true');
+                message.textContent = 'تم الدخول بنجاح!';
+                message.style.color = '#2ecc71';
                 showAdminSections();
                 showAdminPanel();
-                showNotification('تم الدخول بنجاح كمسؤول!');
             } else {
-                // إخفاء أقسام المدير إذا كانت ظاهرة
-                if (isAdmin) {
-                    document.querySelectorAll('.admin-only').forEach(el => {
-                        el.style.display = 'none';
-                    });
-                    isAdmin = false;
-                    localStorage.setItem('adminLoggedIn', 'false');
-                }
+                message.textContent = 'كلمة السر غير صحيحة!';
             }
-            
-            // مسح حفل البحث
-            document.getElementById('admin-search').value = '';
         }
-        
-        // دعم الضغط على Enter في حقل البحث
-        document.getElementById('admin-search').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                checkAdminSearch();
-            }
-        });
         
         // عرض لوحة التحكم
         function showAdminPanel() {
