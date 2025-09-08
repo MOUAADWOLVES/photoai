@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة إنشاء وتعديل الصور باستخدام الذكاء الاصطناعي</title>
+    <style>
+        :root {
+            --primary-color: #8B0000;
+            --secondary-color: #FFD700;
+            --dark-color: #222;
+            --light-color: #f4f4f4;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--dark-color);
+            color: var(--light-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 2px solid var(--secondary-color);
+            margin-bottom: 30px;
+        }
+        
+        header h1 {
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            color: var(--light-color);
+            font-size: 1.2rem;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .section {
+            flex: 1;
+            min-width: 300px;
+            background-color: rgba(0, 0, 0, 0.4);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+        }
+        
+        .section h2 {
+            color: var(--secondary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--primary-color);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--secondary-color);
+        }
+        
+        input[type="text"], 
+        input[type="url"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--primary-color);
+            border-radius: 5px;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--light-color);
+        }
+        
+        button {
+            background-color: var(--primary-color);
+            color: var(--light-color);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #a52a2a;
+        }
+        
+        .result {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .result img {
+            max-width: 100%;
+            border-radius: 10px;
+            border: 2px solid var(--secondary-color);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid var(--secondary-color);
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px 0;
+            border-top: 2px solid var(--secondary-color);
+            margin-top: 30px;
+        }
+        
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .social-links a {
+            color: var(--secondary-color);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .social-links a:hover {
+            color: var(--light-color);
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>منصة إنشاء وتعديل الصور بالذكاء الاصطناعي</h1>
+            <p>أنشئ صورًا مذهلة وغيرها باستخدام قوة الذكاء الاصطناعي</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="section">
+                <h2>إنشاء صورة جديدة</h2>
+                <div class="form-group">
+                    <label for="create-text">أدخل الوصف المطلوب للصورة:</label>
+                    <input type="text" id="create-text" placeholder="مثال: قطة جميلة">
+                </div>
+                <button id="create-btn">إنشاء الصورة</button>
+                
+                <div class="loading" id="create-loading">
+                    <div class="spinner"></div>
+                    <p>جاري إنشاء الصورة، يرجى الانتظار...</p>
+                </div>
+                
+                <div class="result" id="create-result"></div>
+            </div>
+            
+            <div class="section">
+                <h2>تعديل صورة موجودة</h2>
+                <div class="form-group">
+                    <label for="edit-text">أدخل التعديل المطلوب:</label>
+                    <input type="text" id="edit-text" placeholder="مثال: غير لون الشعار إلى الأحمر">
+                </div>
+                <div class="form-group">
+                    <label for="image-url">رابط الصورة المراد تعديلها:</label>
+                    <input type="url" id="image-url" placeholder="https://example.com/image.jpg">
+                </div>
+                <button id="edit-btn">تعديل الصورة</button>
+                
+                <div class="loading" id="edit-loading">
+                    <div class="spinner"></div>
+                    <p>جاري تعديل الصورة، يرجى الانتظار...</p>
+                </div>
+                
+                <div class="result" id="edit-result"></div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>المالك: @sii_3 | الدعم: @zDarkAI | القناة: @DarkAIx</p>
+            <div class="social-links">
+                <a href="https://t.me/sii_3" target="_blank">المطور</a>
+                <a href="https://t.me/zDarkAI" target="_blank">الدعم</a>
+                <a href="https://t.me/DarkAIx" target="_blank">القناة</a>
+                <a href="https://t.me/boost/DarkAIx" target="_blank">دعم البوت</a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const createBtn = document.getElementById('create-btn');
+            const editBtn = document.getElementById('edit-btn');
+            const createLoading = document.getElementById('create-loading');
+            const editLoading = document.getElementById('edit-loading');
+            const createResult = document.getElementById('create-result');
+            const editResult = document.getElementById('edit-result');
+            
+            // دالة لإنشاء الصور
+            createBtn.addEventListener('click', function() {
+                const text = document.getElementById('create-text').value.trim();
+                
+                if (!text) {
+                    alert('يرجى إدخال وصف للصورة');
+                    return;
+                }
+                
+                createLoading.style.display = 'block';
+                createResult.innerHTML = '';
+                
+                // استخدام API لإنشاء الصورة
+                const apiUrl = `https://sii3.moayman.top/api/gpt-img-2.6.php?text=${encodeURIComponent(text)}`;
+                
+                fetch(apiUrl)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('حدث خطأ في إنشاء الصورة');
+                        }
+                        return response.blob();
+                    })
+                    .then(blob => {
+                        const imageUrl = URL.createObjectURL(blob);
+                        createResult.innerHTML = `
+                            <p>تم إنشاء الصورة بنجاح!</p>
+                            <img src="${imageUrl}" alt="الصورة المنشأة">
+                            <div>
+                                <a href="${imageUrl}" download="ai-image.png" class="download-btn">
+                                    <button>تحميل الصورة</button>
+                                </a>
+                            </div>
+                        `;
+                        createLoading.style.display = 'none';
+                    })
+                    .catch(error => {
+                        createResult.innerHTML = `<p>خطأ: ${error.message}</p>`;
+                        createLoading.style.display = 'none';
+                    });
+            });
+            
+            // دالة لتعديل الصور
+            editBtn.addEventListener('click', function() {
+                const text = document.getElementById('edit-text').value.trim();
+                const imageUrl = document.getElementById('image-url').value.trim();
+                
+                if (!text || !imageUrl) {
+                    alert('يرجى ملء جميع الحقول');
+                    return;
+                }
+                
+                editLoading.style.display = 'block';
+                editResult.innerHTML = '';
+                
+                // استخدام API لتعديل الصورة
+                const apiUrl = `https://sii3.moayman.top/api/gpt-img-2.6.php?text=${encodeURIComponent(text)}&link=${encodeURIComponent(imageUrl)}`;
+                
+                fetch(apiUrl)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('حدث خطأ في تعديل الصورة');
+                        }
+                        return response.blob();
+                    })
+                    .then(blob => {
+                        const editedImageUrl = URL.createObjectURL(blob);
+                        editResult.innerHTML = `
+                            <p>تم تعديل الصورة بنجاح!</p>
+                            <img src="${editedImageUrl}" alt="الصورة المعدلة">
+                            <div>
+                                <a href="${editedImageUrl}" download="edited-image.png" class="download-btn">
+                                    <button>تحميل الصورة</button>
+                                </a>
+                            </div>
+                        `;
+                        editLoading.style.display = 'none';
+                    })
+                    .catch(error => {
+                        editResult.innerHTML = `<p>خطأ: ${error.message}</p>`;
+                        editLoading.style.display = 'none';
+                    });
+            });
+        });
+    </script>
+</body>
+</html>
